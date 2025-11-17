@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop - Whisk & Whimsy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top, #0a0a0a, #000);
+      color: #ffd700;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.9);
+      padding: 15px 50px;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+      box-shadow: 0 2px 15px rgba(255, 215, 0, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-container img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid gold;
+      object-fit: cover;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #ffd700, #fff3b0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .back-btn {
+      background: transparent;
+      color: #ffd700;
+      border: 1px solid #ffd700;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: gold;
+      color: black;
+      box-shadow: 0 0 10px gold;
+    }
+
+    .cart-icon {
+      cursor: pointer;
+      font-size: 1.8em;
+      position: relative;
+      color: #ffd700;
+      transition: transform 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .cart-icon:hover {
+      transform: scale(1.15);
+      text-shadow: 0 0 15px gold;
+    }
+
+    .cart-icon span {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: gold;
+      color: black;
+      border-radius: 50%;
+      padding: 4px 8px;
+      font-size: 0.8em;
+      font-weight: 600;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      padding: 50px;
+    }
+
+    .product {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.15);
+      transition: all 0.3s ease;
+      width: 180px;
+      height: 240px;
+      margin: 0 auto;
+    }
+
+    .product:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.3);
+    }
+
+    .product img {
+      width: 150px;
+      height: 150px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    button {
+      background: linear-gradient(90deg, #ffd700, #ffcc33);
+      color: black;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.85em;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(90deg, #ffcc33, #ffd700);
+    }
+
+    .product h3 {
+      font-size: 0.95em;
+      color: #fff6b7;
+      margin: 8px 0;
+    }
+
+    .product p {
+      font-size: 0.9em;
+      color: #ffd700;
+      margin: 5px 0;
+      font-weight: 600;
+    }
+
+    /* Cart Modal */
+    .cart-modal {
+      display: none;
+      position: fixed;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.95);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+      color: gold;
+      width: 400px;
+      z-index: 10;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .cart-modal.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+      padding: 8px 0;
+    }
+
+    .close-btn {
+      background: transparent;
+      color: gold;
+      border: none;
+      font-size: 1.2em;
+      float: right;
+      cursor: pointer;
+    }
+
+    /* Customer Info Modal */
+    .info-modal, .checkout-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .info-modal.active, .checkout-modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #111;
+      border: 1px solid gold;
+      border-radius: 15px;
+      padding: 30px;
+      text-align: center;
+      color: #ffd700;
+      width: 350px;
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.3);
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: 1px solid gold;
+      background: #222;
+      color: #ffd700;
+      outline: none;
+    }
+
+    input:focus {
+      box-shadow: 0 0 8px gold;
+    }
+
+    .checkout-option {
+      background: linear-gradient(90deg, #ffd700, #ffcc33);
+      color: black;
+      border: none;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.3s ease;
+    }
+
+    /* Popup Modal */
+    .popup-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .popup-modal.active {
+      display: flex;
+    }
+
+    .popup-content {
+      background: radial-gradient(circle at top, #111, #000);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      border-radius: 16px;
+      padding: 40px 35px 30px 35px;
+      text-align: center;
+      color: #ffd700;
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.25);
+    }
+
+    footer {
+      background: rgba(0, 0, 0, 0.9);
+      color: rgba(255, 215, 0, 0.8);
+      text-align: center;
+      padding: 25px;
+      border-top: 1px solid rgba(255, 215, 0, 0.3);
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo-container">
+      <img src="LOGO.jpg" alt="Whisk & Whimsy Logo">
+      <h1>Whisk & Whimsy ✨</h1>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <a href="index.html" class="back-btn">← Back</a>
+      <a href="myorders.html" class="back-btn">My Orders</a>
+      <div class="cart-icon" onclick="toggleCart()">🛒 <span id="cartCount">0</span></div>
+    </div>
+  </header>
+
+  <section class="product-grid" id="shopProducts"></section>
+
+  <!-- Cart Modal -->
+  <div class="cart-modal" id="cartModal">
+    <button class="close-btn" onclick="toggleCart()">✖</button>
+    <h3>Your Cart</h3>
+    <div id="cartItems"></div>
+    <hr style="border-color: rgba(255, 215, 0, 0.3);">
+    <button onclick="openInfoModal()">Proceed to Checkout</button>
+  </div>
+
+  <!-- Customer Info Modal -->
+  <div class="info-modal" id="infoModal">
+    <div class="modal-box">
+      <h3>Customer Information</h3>
+      <input type="text" id="custName" placeholder="Full Name" required>
+      <input type="text" id="custAddress" placeholder="Address" required>
+      <input type="text" id="custContact" placeholder="Contact Number" required>
+      <button onclick="submitCustomerInfo()">Continue</button>
+      <button class="back-btn" onclick="closeInfoModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="checkout-modal" id="checkoutModal">
+    <div class="modal-box">
+      <h3>Select Payment Method</h3>
+      <div id="orderSummary" style="text-align:left;margin:12px 0;max-height:180px;overflow:auto;padding:8px;border-radius:8px;border:1px solid rgba(255,215,0,0.08);background:rgba(255,255,255,0.02)"></div>
+      <p id="orderTotal" style="font-weight:800;margin:8px 0 14px;color:#fff6b7;"></p>
+      <button class="checkout-option" onclick="confirmOrder('Cash on Delivery')">💵 Cash on Delivery</button>
+      <button class="checkout-option" onclick="confirmOrder('GCash')">📱 GCash</button>
+      <button class="back-btn" onclick="closeCheckoutModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Success Popup -->
+  <div id="popupModal" class="popup-modal">
+    <div class="popup-content">
+      <div style="font-size:2em;">🎉</div>
+      <h2 id="popupTitle">Order placed successfully!</h2>
+      <p id="popupMessage">Your delicious treats are on their way! 🍰</p>
+      <button onclick="closePopup()">OK</button>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 <strong>Whisk & Whimsy</strong> — Where Luxury Meets Delight.
+  </footer>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function displayProducts() {
+      const shop = document.getElementById("shopProducts");
+      shop.innerHTML = "";
+      products.forEach((p, i) => {
+        shop.innerHTML += `
+          <div class="product">
+            <img src="${p.image}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p>₱${p.price}</p>
+            <button onclick="addToCart(${i})">Add to Cart</button>
+          </div>`;
+      });
+    }
+
+    function addToCart(i) {
+      cart.push(products[i]);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    function updateCartCount() {
+      document.getElementById("cartCount").textContent = cart.length;
+    }
+
+    function toggleCart() {
+      document.getElementById("cartModal").classList.toggle("active");
+      displayCart();
+    }
+
+    function displayCart() {
+      const cartDiv = document.getElementById("cartItems");
+      cartDiv.innerHTML = cart.length
+        ? cart.map(c => `<div class="cart-item"><span>${c.name}</span><span>₱${c.price}</span></div>`).join("")
+        : "<p>Your cart is empty.</p>";
+    }
+
+    function openInfoModal() {
+      // Require login before allowing checkout
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      if (!currentUser) {
+        showPopup('Please log in to continue to checkout.');
+        setTimeout(() => { window.location.href = 'login.html'; }, 1000);
+        return;
+      }
+      document.getElementById("infoModal").classList.add("active");
+    }
+
+    function closeInfoModal() {
+      document.getElementById("infoModal").classList.remove("active");
+    }
+
+    function submitCustomerInfo() {
+      const name = document.getElementById("custName").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const contact = document.getElementById("custContact").value.trim();
+
+      if (!name || !address || !contact) {
+        showPopup("Please fill in all fields.");
+        return;
+      }
+
+      localStorage.setItem("customerInfo", JSON.stringify({ name, address, contact }));
+      closeInfoModal();
+      openCheckoutModal();
+    }
+
+    function openCheckoutModal() {
+      // build aggregated summary and total
+      if (!cart || cart.length === 0) {
+        showPopup('Your cart is empty!');
+        return;
+      }
+      const agg = aggregateCartItems(cart);
+      const summaryEl = document.getElementById('orderSummary');
+      const totalEl = document.getElementById('orderTotal');
+      if (summaryEl && totalEl) {
+        summaryEl.innerHTML = agg.items.map(it => `<div style="display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px dashed rgba(255,215,0,0.06)"><span>${it.name} ${it.qty>1?`<small style=\"opacity:0.85\"> x${it.qty}</small>`:''}</span><span>₱${(it.subtotal).toFixed(2)}</span></div>`).join('');
+        totalEl.textContent = `Total: ₱${(agg.total).toFixed(2)}`;
+      }
+      document.getElementById("checkoutModal").classList.add("active");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.remove("active");
+    }
+
+    function confirmOrder(method) {
+      closeCheckoutModal();
+      const info = JSON.parse(localStorage.getItem("customerInfo")) || {};
+
+      // Aggregate cart items into items with qty and subtotal
+      const agg = aggregateCartItems(cart);
+      const orders = JSON.parse(localStorage.getItem('orders')) || [];
+      const id = 'ORD' + Date.now();
+      const order = {
+        id,
+        items: agg.items, // each: { name, price, qty, subtotal }
+        total: agg.total,
+        customerName: info.name || (JSON.parse(localStorage.getItem('currentUser') || 'null') || {}).username || 'Guest',
+        address: info.address || info.addr || '',
+        phone: info.contact || info.phone || '',
+        status: 'Pending',
+        paymentMethod: method,
+        time: new Date().toLocaleString()
+      };
+      orders.push(order);
+      localStorage.setItem('orders', JSON.stringify(orders));
+
+      const message = `Order ${id} confirmed for ${order.customerName} (${method}). Total ₱${order.total.toFixed(2)}. It will be delivered to ${order.address}.`;
+      showPopup(message);
+
+      // clear cart and customer info used for this order
+      localStorage.removeItem("cart");
+      localStorage.removeItem("customerInfo");
+      cart = [];
+      updateCartCount();
+
+      setTimeout(() => {
+        window.location.href = "myorders.html";
+      }, 2000);
+    }
+
+    // Aggregate cart items into unique items with qty and subtotal, return {items, total}
+    function aggregateCartItems(cartArr) {
+      const map = {};
+      (cartArr || []).forEach(it => {
+        const key = it.name + '|' + (it.price || 0);
+        if (!map[key]) {
+          map[key] = { name: it.name, price: Number(it.price) || 0, qty: 0, subtotal: 0 };
+        }
+        map[key].qty += 1;
+        map[key].subtotal = map[key].qty * map[key].price;
+      });
+      const items = Object.values(map);
+      const total = items.reduce((s, i) => s + i.subtotal, 0);
+      return { items, total };
+    }
+
+    function showPopup(message) {
+      document.getElementById("popupMessage").textContent = message;
+      document.getElementById("popupModal").classList.add("active");
+      setTimeout(closePopup, 3000);
+    }
+
+    function closePopup() {
+      document.getElementById("popupModal").classList.remove("active");
+    }
+
+    displayProducts();
+    updateCartCount();
+  </script>
+</body>
+</html>
